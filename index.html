@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forest Cover Type Prediction - Phase V</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .results-area {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            padding: 20px;
+            min-height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #333;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+
+        .results-area .prediction {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+
+        .results-area .confidence {
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .results-area .section-header {
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .probability-bar {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .probability-bar-label {
+            width: 150px;
+            font-weight: 500;
+        }
+
+        .probability-bar-visual {
+            flex: 1;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+
+        .probability-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .probability-bar-percent {
+            width: 60px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .feedback-section {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin-top: 20px;
+        }
+
+        .feedback-section h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .feedback-info {
+            color: #0066cc;
+            font-weight: 600;
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .status-bar {
+            background: #f0f0f0;
+            padding: 15px 40px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: #28a745;
+        }
+
+        .status-indicator.disconnected {
+            background: #dc3545;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #c3e6cb;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #bee5eb;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌲 Forest Cover Type Prediction</h1>
+            <p>Phase V - Web Application with Online Learning</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="section">
+                <h2>Forest Characteristics</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="elevation">Elevation (m):</label>
+                        <input type="number" id="elevation" value="2850" min="1000" max="4000">
+                    </div>
+                    <div class="form-group">
+                        <label for="slope">Slope (°):</label>
+                        <input type="number" id="slope" value="12" min="0" max="90">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="aspect">Aspect (°):</label>
+                        <input type="number" id="aspect" value="210" min="0" max="359">
+                    </div>
+                    <div class="form-group">
+                        <label for="hillshade">Hillshade Noon:</label>
+                        <input type="number" id="hillshade" value="220" min="0" max="254">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hydro_h">Horiz. Dist. Hydrology (m):</label>
+                        <input type="number" id="hydro_h" value="154" min="0" max="10000">
+                    </div>
+                    <div class="form-group">
+                        <label for="hydro_v">Vert. Dist. Hydrology (m):</label>
+                        <input type="number" id="hydro_v" value="32" min="-500" max="1000">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roads">Horiz. Dist. Roadways (m):</label>
+                        <input type="number" id="roads" value="1200" min="0" max="10000">
+                    </div>
+                    <div class="form-group">
+                        <label for="fire">Horiz. Dist. Fire Points (m):</label>
+                        <input type="number" id="fire" value="800" min="0" max="10000">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="wilderness">Wilderness Area:</label>
+                        <select id="wilderness">
+                            <option value="Rawah">Rawah</option>
+                            <option value="Neota">Neota</option>
+                            <option value="Comanche">Comanche</option>
+                            <option value="Cache">Cache</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="soil">Soil Type:</label>
+                        <select id="soil">
+                            <option value="Cathedral Family">Cathedral Family</option>
+                            <option value="Vanadium Family">Vanadium Family</option>
+                            <option value="Ratake Family">Ratake Family</option>
+                            <option value="Vanadium-Ratake Complex">Vanadium-Ratake Complex</option>
+                            <option value="Ratake Family-Cryptic Complex">Ratake Family-Cryptic Complex</option>
+                            <option value="Gothic Family">Gothic Family</option>
+                            <option value="Rogert Family">Rogert Family</option>
+                            <option value="Typic Cryumbrepts">Typic Cryumbrepts</option>
+                            <option value="Typic Gelisols">Typic Gelisols</option>
+                            <option value="Mollisol">Mollisol</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="makePrediction()">🔮 Make Prediction</button>
+                <button onclick="resetForm()" class="btn-secondary">🔄 Reset Form</button>
+                <button onclick="showServerInfo()" class="btn-secondary">ℹ️ Server Info</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="section">
+                <h2>Prediction Results</h2>
+                <div id="message-area"></div>
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    Making prediction...
+                </div>
+                <div id="results" class="results-area">
+                    📊 Prediction results will appear here<br>
+                    Enter forest characteristics and click 'Make Prediction'
+                </div>
+
+                <!-- Feedback Section -->
+                <div class="feedback-section">
+                    <h3>Online Learning Feedback</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="actual_label">Actual Cover Type (1-7):</label>
+                            <input type="number" id="actual_label" value="1" min="1" max="7">
+                        </div>
+                        <div style="display: flex; flex-direction: column; justify-content: flex-end;">
+                            <button onclick="submitFeedback()" class="btn-success">✅ Submit Feedback</button>
+                            <button onclick="manualRetrain()" class="btn-secondary">🔄 Manual Retrain</button>
+                        </div>
+                    </div>
+                    <div id="feedback-info" class="feedback-info">
+                        Feedback: 0 samples | Threshold: 50 | Auto-retrain: Enabled
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div>
+                <span class="status-indicator connected" id="status-indicator"></span>
+                <span id="status-text">Status: Ready</span>
+            </div>
+            <div style="font-size: 0.9em; color: #666;">
+                Backend: <span id="api-url">http://127.0.0.1:5000</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = "http://127.0.0.1:5000"; // Change for remote deployment
+        const PREDICT_ENDPOINT = `${API_BASE_URL}/predict`;
+        const FEEDBACK_ENDPOINT = `${API_BASE_URL}/feedback`;
+        const HEALTH_ENDPOINT = `${API_BASE_URL}/health`;
+        const INFO_ENDPOINT = `${API_BASE_URL}/info`;
+
+        let lastPrediction = null;
+        let lastFeatures = null;
+
+        // Check server connection on load
+        window.addEventListener('load', () => {
+            checkServerConnection();
+            updateFeedbackInfo();
+        });
+
+        function checkServerConnection() {
+            fetch(HEALTH_ENDPOINT, { 
+                method: 'GET',
+                mode: 'cors'
+            })
+            .then(response => {
+                if (response.ok) {
+                    updateStatus('Connected to server', 'connected');
+                    return response.json();
+                }
+                throw new Error('Server not responding');
+            })
+            .then(data => {
+                document.getElementById('feedback-info').textContent = 
+                    `Feedback: ${data.feedback_samples} samples | Threshold: 50 | Auto-retrain: Enabled`;
+            })
+            .catch(error => {
+                updateStatus('Cannot connect to server', 'disconnected');
+                showMessage('Cannot connect to API server. Make sure server_with_learning.py is running.', 'error');
+            });
+        }
+
+        function makePrediction() {
+            const features = {
+                'Elevation': parseFloat(document.getElementById('elevation').value),
+                'Slope': parseFloat(document.getElementById('slope').value),
+                'Aspect': parseFloat(document.getElementById('aspect').value),
+                'Horizontal_Distance_To_Hydrology': parseFloat(document.getElementById('hydro_h').value),
+                'Vertical_Distance_To_Hydrology': parseFloat(document.getElementById('hydro_v').value),
+                'Horizontal_Distance_To_Roadways': parseFloat(document.getElementById('roads').value),
+                'Horizontal_Distance_To_Fire_Points': parseFloat(document.getElementById('fire').value),
+                'Hillshade_Noon': parseFloat(document.getElementById('hillshade').value),
+                'Wilderness_Area': document.getElementById('wilderness').value,
+                'Soil_Type': document.getElementById('soil').value
+            };
+
+            document.getElementById('loading').classList.add('active');
+            clearMessage();
+
+            fetch(PREDICT_ENDPOINT, {
+                method: 'POST',
+                mode: 'cors',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(features)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    displayPrediction(result, features);
+                    lastPrediction = result;
+                    lastFeatures = features;
+                    updateStatus('✓ Prediction complete', 'connected');
+                } else {
+                    showMessage('Error: ' + result.error, 'error');
+                    updateStatus('✗ Prediction failed', 'disconnected');
+                }
+            })
+            .catch(error => {
+                showMessage('Error making prediction: ' + error.message, 'error');
+                updateStatus('✗ Connection error', 'disconnected');
+            })
+            .finally(() => {
+                document.getElementById('loading').classList.remove('active');
+            });
+        }
+
+        function displayPrediction(result, features) {
+            const pred = result.prediction;
+            const top3 = result.top_3;
+            const probs = result.probabilities;
+
+            let html = '';
+            html += '═'.repeat(80) + '\n';
+            html += 'PREDICTION RESULTS\n';
+            html += '═'.repeat(80) + '\n\n';
+            
+            html += `🎯 PREDICTED COVER TYPE: ${pred.label} (Class ${pred.cover_type})\n`;
+            html += `<span class="confidence">📊 CONFIDENCE: ${(pred.confidence * 100).toFixed(1)}%</span>\n\n`;
+
+            html += '<span class="section-header">TOP 3 MOST LIKELY:</span>\n';
+            html += '─'.repeat(50) + '\n';
+            top3.forEach((item, i) => {
+                html += `${i+1}. ${item.label.padEnd(20)} (Class ${item.class}): ${(item.probability * 100).toFixed(1)}%\n`;
+            });
+
+            html += '\n<span class="section-header">FULL PROBABILITY DISTRIBUTION:</span>\n';
+            html += '─'.repeat(50) + '\n';
+            for (let i = 1; i <= 7; i++) {
+                const prob = parseFloat(probs[i] || 0);
+                const labels = ['', 'Spruce-Fir', 'Lodgepole Pine', 'Ponderosa Pine', 'Cottonwood-Willow', 'Aspen', 'Douglas-fir', 'Krummholz'];
+                const label = labels[i] || `Class ${i}`;
+                
+                html += '<div class="probability-bar">';
+                html += `<div class="probability-bar-label">${label}</div>`;
+                html += '<div class="probability-bar-visual">';
+                html += `<div class="probability-bar-fill" style="width: ${prob * 100}%"></div>`;
+                html += '</div>';
+                html += `<div class="probability-bar-percent">${(prob * 100).toFixed(1)}%</div>`;
+                html += '</div>';
+            }
+
+            html += '\n<span class="section-header">INPUT FEATURES:</span>\n';
+            html += '─'.repeat(50) + '\n';
+            Object.entries(features).forEach(([key, value]) => {
+                html += `${key.padEnd(35)}: ${value}\n`;
+            });
+
+            document.getElementById('results').innerHTML = html;
+            updateFeedbackInfo();
+        }
+
+        function submitFeedback() {
+            if (!lastPrediction) {
+                showMessage('Please make a prediction first', 'error');
+                return;
+            }
+
+            const actualLabel = parseInt(document.getElementById('actual_label').value);
+            const predicted = lastPrediction.prediction.cover_type;
+
+            const payload = {
+                'prediction': predicted,
+                'actual_label': actualLabel,
+                'request_features': lastFeatures
+            };
+
+            fetch(FEEDBACK_ENDPOINT, {
+                method: 'POST',
+                mode: 'cors',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(
+                        `Feedback submitted!\nTotal: ${result.total_feedback} samples\nUntil retrain: ${result.samples_until_retrain}`,
+                        'success'
+                    );
+                    updateFeedbackInfo();
+                } else {
+                    showMessage('Error: ' + result.error, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('Error submitting feedback: ' + error.message, 'error');
+            });
+        }
+
+        function manualRetrain() {
+            if (!confirm('Retrain model with all feedback? This may take a few minutes...')) {
+                return;
+            }
+
+            updateStatus('Retraining model...', 'connected');
+            showMessage('Retraining in progress...', 'info');
+
+            fetch(`${API_BASE_URL}/retrain`, {
+                method: 'POST',
+                mode: 'cors'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage('Model retraining completed!', 'success');
+                    updateStatus('✓ Retraining complete', 'connected');
+                } else {
+                    showMessage('Retraining failed: ' + result.error, 'error');
+                    updateStatus('✗ Retraining failed', 'disconnected');
+                }
+            })
+            .catch(error => {
+                showMessage('Error: ' + error.message, 'error');
+                updateStatus('✗ Error', 'disconnected');
+            });
+        }
+
+        function showServerInfo() {
+            fetch(INFO_ENDPOINT, {
+                method: 'GET',
+                mode: 'cors'
+            })
+            .then(response => response.json())
+            .then(data => {
+                let info = 'Cover Types:\n';
+                Object.entries(data.cover_types).forEach(([k, v]) => {
+                    info += `  ${k}: ${v}\n`;
+                });
+                info += '\nWilderness Areas: ' + Object.keys(data.wilderness_areas).join(', ');
+                info += '\n\nOnline Learning: ' + (data.online_learning_enabled ? 'Enabled' : 'Disabled');
+                showMessage(info, 'info');
+            })
+            .catch(error => {
+                showMessage('Error retrieving info: ' + error.message, 'error');
+            });
+        }
+
+        function updateFeedbackInfo() {
+            fetch(HEALTH_ENDPOINT, {
+                method: 'GET',
+                mode: 'cors'
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('feedback-info').textContent = 
+                    `Feedback: ${data.feedback_samples} samples | Threshold: 50 | Auto-retrain: Enabled`;
+            })
+            .catch(() => {});
+        }
+
+        function resetForm() {
+            document.getElementById('elevation').value = '2850';
+            document.getElementById('slope').value = '12';
+            document.getElementById('aspect').value = '210';
+            document.getElementById('hillshade').value = '220';
+            document.getElementById('hydro_h').value = '154';
+            document.getElementById('hydro_v').value = '32';
+            document.getElementById('roads').value = '1200';
+            document.getElementById('fire').value = '800';
+            document.getElementById('wilderness').value = 'Rawah';
+            document.getElementById('soil').value = 'Cathedral Family';
+            clearMessage();
+        }
+
+        function showMessage(message, type) {
+            const messageArea = document.getElementById('message-area');
+            const className = type === 'error' ? 'error' : (type === 'success' ? 'success' : 'info-box');
+            messageArea.innerHTML = `<div class="${className}">${message.replace(/\n/g, '<br>')}</div>`;
+        }
+
+        function clearMessage() {
+            document.getElementById('message-area').innerHTML = '';
+        }
+
+        function updateStatus(message, status) {
+            document.getElementById('status-text').textContent = 'Status: ' + message;
+            const indicator = document.getElementById('status-indicator');
+            indicator.className = 'status-indicator ' + status;
+        }
+
+        // Handle CORS errors gracefully
+        window.addEventListener('error', (event) => {
+            if (event.message.includes('CORS')) {
+                showMessage('CORS error. Make sure backend is running and configured for cross-origin access.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
